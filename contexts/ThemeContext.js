@@ -13,10 +13,10 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem("ist-theme");
-    const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)"
-    ).matches;
-    const initial = stored || (prefersDark ? "dark" : "light");
+    // Mode terang jadi default utama — nggak lagi ngikutin preferensi
+    // sistem operasi. Kalau user pernah toggle manual, pilihan itu tetap
+    // diingat lewat localStorage.
+    const initial = stored === "dark" ? "dark" : "light";
     setTheme(initial);
     setMounted(true);
   }, []);
