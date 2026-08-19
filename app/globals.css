@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  border-color: theme("colors.paper.border");
+}
+.dark * {
+  border-color: theme("colors.paper.darkborder");
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background-color: theme("colors.clay.100");
+  color: theme("colors.clay.700");
+}
+
+/* Visible keyboard focus ring, accessible & on-brand */
+:focus-visible {
+  outline: 2px solid theme("colors.clay.500");
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Simple scrollbar tuning */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: theme("colors.paper.border");
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: theme("colors.paper.darkborder");
+}
+
+.card {
+  @apply bg-paper-card dark:bg-paper-darkcard border border-paper-border dark:border-paper-darkborder rounded-xl2 shadow-soft dark:shadow-softDark;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-clay-600 hover:bg-clay-700 text-white font-medium px-5 py-2.5 transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-paper-border dark:border-paper-darkborder bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.05] text-ink dark:text-ink-dark font-medium px-5 py-2.5 transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+.input-field {
+  @apply w-full rounded-lg border border-paper-border dark:border-paper-darkborder bg-paper-light dark:bg-paper-dark px-4 py-2.5 text-ink dark:text-ink-dark placeholder:text-ink-soft dark:placeholder:text-ink-darksoft focus-visible:outline focus-visible:outline-2 focus-visible:outline-clay-500;
+}
+
+.textarea-field {
+  @apply input-field resize-y min-h-[140px] leading-relaxed;
+}
