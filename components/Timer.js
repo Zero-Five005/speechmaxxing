@@ -44,38 +44,74 @@ export default function Timer({
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const intervalRef = useRef(null);
+  // Timestamp (ms) kapan timer seharusnya selesai — sumber kebenaran utama.
+  // Menghitung dari waktu jam asli (bukan tick counter) supaya timer nggak
+  // "nyangkut" kalau tab di-background dan browser men-throttle setInterval.
+  const endTimeRef = useRef(null);
 
   useEffect(() => {
     setRemaining(totalSeconds);
     setFinished(false);
     setRunning(false);
+    endTimeRef.current = null;
   }, [totalSeconds]);
 
+  const tick = () => {
+    if (!endTimeRef.current) return;
+    const secondsLeft = Math.max(
+      0,
+      Math.ceil((endTimeRef.current - Date.now()) / 1000)
+    );
+    setRemaining(secondsLeft);
+    if (secondsLeft <= 0) {
+      clearInterval(intervalRef.current);
+      setRunning(false);
+      setFinished(true);
+      playChime();
+      onComplete && onComplete();
+    }
+  };
+
   useEffect(() => {
-    if (running && remaining > 0) {
-      intervalRef.current = setInterval(() => {
-        setRemaining((r) => {
-          if (r <= 1) {
-            clearInterval(intervalRef.current);
-            setRunning(false);
-            setFinished(true);
-            playChime();
-            onComplete && onComplete();
-            return 0;
-          }
-          return r - 1;
-        });
-      }, 1000);
+    if (running) {
+      // Interval cuma buat update tampilan tiap detik selagi tab aktif.
+      intervalRef.current = setInterval(tick, 1000);
     }
     return () => clearInterval(intervalRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+
+  useEffect(() => {
+    // Begitu tab kembali aktif (misal habis pindah tab buat riset), langsung
+    // koreksi angka sesuai waktu asli yang sudah lewat — nggak nunggu tick
+    // interval berikutnya yang mungkin telat kalau sempat di-throttle.
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && running) {
+        tick();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
   const progress = 1 - remaining / totalSeconds;
   const circumference = 2 * Math.PI * 54;
 
+  const start = () => {
+    endTimeRef.current = Date.now() + remaining * 1000;
+    setRunning(true);
+  };
+
+  const pause = () => {
+    clearInterval(intervalRef.current);
+    setRunning(false);
+  };
+
   const reset = () => {
     clearInterval(intervalRef.current);
+    endTimeRef.current = null;
     setRemaining(totalSeconds);
     setRunning(false);
     setFinished(false);
@@ -92,7 +128,7 @@ export default function Timer({
           {formatTime(remaining)}
         </span>
         <button
-          onClick={() => setRunning((r) => !r)}
+          onClick={() => (running ? pause() : start())}
           disabled={remaining === 0}
           className="btn-secondary !px-3 !py-1 text-xs"
         >
@@ -147,7 +183,7 @@ export default function Timer({
 
       <div className="flex items-center gap-2">
         <button
-          onClick={() => setRunning((r) => !r)}
+          onClick={() => (running ? pause() : start())}
           disabled={remaining === 0}
           className="btn-primary"
         >
