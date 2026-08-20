@@ -7,6 +7,7 @@ import { CATEGORIES } from "@/lib/wordlists";
 import WordPicker from "@/components/WordPicker";
 import Timer from "@/components/Timer";
 import StepIndicator from "@/components/StepIndicator";
+import RichTextArea from "@/components/RichTextArea";
 
 const RESEARCH_OPTIONS = [10, 12, 15];
 
@@ -253,11 +254,11 @@ Tolong nilai secara objektif dan konstruktif:
           <label className="block text-sm font-medium mb-1.5">
             Tempel hasil feedback AI di sini
           </label>
-          <textarea
+          <RichTextArea
             value={aiFeedback}
-            onChange={(e) => setAiFeedback(e.target.value)}
-            placeholder="Tempel hasil penilaian dari AI chat…"
-            className="textarea-field min-h-[160px]"
+            onChange={setAiFeedback}
+            placeholder="Tempel hasil penilaian dari AI chat… (bintang-bintang otomatis jadi tebal)"
+            minHeightClass="min-h-[160px]"
           />
 
           <div className="flex justify-between mt-6">

@@ -11,6 +11,7 @@ function HistoryContent() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
+  const [savingNoteId, setSavingNoteId] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -48,6 +49,18 @@ function HistoryContent() {
 
     return { total, topCategory, streak };
   }, [sessions]);
+
+  const updateNoteLocal = (id, note) => {
+    setSessions((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, personal_note: note } : s))
+    );
+  };
+
+  const saveNote = async (id, note) => {
+    setSavingNoteId(id);
+    await supabase.from("sessions").update({ personal_note: note }).eq("id", id);
+    setSavingNoteId(null);
+  };
 
   if (loading) {
     return (
@@ -106,7 +119,17 @@ function HistoryContent() {
                   className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium truncate">{s.word}</p>
+                    <p className="font-medium truncate flex items-center gap-1.5">
+                      {s.word}
+                      {s.personal_note && (
+                        <span
+                          title="Ada catatan pribadi"
+                          className="text-xs shrink-0"
+                        >
+                          📝
+                        </span>
+                      )}
+                    </p>
                     <p className="text-xs text-ink-soft dark:text-ink-darksoft mt-0.5">
                       {CATEGORIES.find((c) => c.id === s.category)?.label} ·{" "}
                       {new Date(s.created_at).toLocaleDateString("id-ID", {
@@ -152,9 +175,33 @@ function HistoryContent() {
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-ink-darksoft mb-1">
                         Feedback AI
                       </p>
-                      <p className="text-sm whitespace-pre-wrap">
-                        {s.ai_feedback || "—"}
+                      {s.ai_feedback ? (
+                        <div
+                          className="text-sm rich-content"
+                          dangerouslySetInnerHTML={{ __html: s.ai_feedback }}
+                        />
+                      ) : (
+                        <p className="text-sm">—</p>
+                      )}
+                    </div>
+
+                    <div className="pt-1 border-t border-paper-border dark:border-paper-darkborder">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-ink-darksoft mb-1.5 mt-3">
+                        Catatan pribadi
                       </p>
+                      <input
+                        type="text"
+                        defaultValue={s.personal_note || ""}
+                        placeholder="mis. lagi ngantuk, teksnya kepanjangan…"
+                        onChange={(e) => updateNoteLocal(s.id, e.target.value)}
+                        onBlur={(e) => saveNote(s.id, e.target.value)}
+                        className="w-full text-sm bg-transparent border-b border-dashed border-paper-border dark:border-paper-darkborder focus-visible:outline-none focus-visible:border-clay-500 py-1 placeholder:text-ink-soft dark:placeholder:text-ink-darksoft"
+                      />
+                      {savingNoteId === s.id && (
+                        <p className="text-[11px] text-ink-soft dark:text-ink-darksoft mt-1">
+                          Menyimpan…
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}

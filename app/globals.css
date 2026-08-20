@@ -72,3 +72,16 @@ body {
 .textarea-field {
   @apply input-field resize-y min-h-[140px] leading-relaxed;
 }
+
+.rich-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rich-content code {
+  @apply bg-paper-border/60 dark:bg-paper-darkborder/60 rounded px-1 py-0.5 font-mono text-[0.85em];
+}
+
+.rich-content .rich-hr {
+  @apply my-1.5 border-t border-paper-border dark:border-paper-darkborder opacity-70;
+}

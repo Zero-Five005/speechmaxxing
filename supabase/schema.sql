@@ -14,6 +14,7 @@ create table if not exists public.sessions (
   transcript text default '',
   ai_feedback text default '',
   self_rating integer, -- opsional: penilaian mandiri 1-5
+  personal_note text default '', -- catatan pribadi santai, ex: "lagi ngantuk"
   created_at timestamptz not null default now(),
   completed_at timestamptz
 );
@@ -42,7 +43,15 @@ create policy "Users can delete their own sessions"
   using (auth.uid() = user_id);
 
 -- ============================================================
--- Cara pakai:
+-- MIGRASI (kalau tabel "sessions" sudah pernah dibuat sebelumnya,
+-- misal kamu upgrade dari versi web sebelum fitur "catatan pribadi"):
+-- cukup jalankan baris ini aja di SQL Editor, nggak perlu run ulang
+-- semua di atas.
+-- ============================================================
+-- alter table public.sessions add column if not exists personal_note text default '';
+
+-- ============================================================
+-- Cara pakai (setup dari nol):
 -- 1. Buat project baru di https://supabase.com
 -- 2. Buka SQL Editor > New query > paste seluruh isi file ini > Run
 -- 3. Buka Authentication > Providers > pastikan "Email" aktif
