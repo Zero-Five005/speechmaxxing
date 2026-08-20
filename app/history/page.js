@@ -5,6 +5,20 @@ import AuthGuard from "@/components/AuthGuard";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabaseClient";
 import { CATEGORIES } from "@/lib/wordlists";
+import { markdownishToHtml } from "@/lib/richtext";
+
+// Data lama (sebelum fitur auto-format) tersimpan sebagai teks mentah
+// dengan bintang-bintang markdown apa adanya. Deteksi apakah string ini
+// sudah HTML hasil fitur baru, atau masih teks mentah yang perlu dikonversi
+// dulu baru bisa ditampilkan rapi.
+function isLikelyHtml(str) {
+  return /<(strong|em|br|code|div)[\s/>]/i.test(str);
+}
+
+function renderableFeedback(raw) {
+  if (!raw) return "";
+  return isLikelyHtml(raw) ? raw : markdownishToHtml(raw);
+}
 
 function HistoryContent() {
   const { user } = useAuth();
@@ -178,25 +192,30 @@ function HistoryContent() {
                       {s.ai_feedback ? (
                         <div
                           className="text-sm rich-content"
-                          dangerouslySetInnerHTML={{ __html: s.ai_feedback }}
+                          dangerouslySetInnerHTML={{
+                            __html: renderableFeedback(s.ai_feedback),
+                          }}
                         />
                       ) : (
                         <p className="text-sm">—</p>
                       )}
                     </div>
 
-                    <div className="pt-1 border-t border-paper-border dark:border-paper-darkborder">
+                    <div className="pt-1">
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-ink-darksoft mb-1.5 mt-3">
                         Catatan pribadi
                       </p>
-                      <input
-                        type="text"
-                        defaultValue={s.personal_note || ""}
-                        placeholder="mis. lagi ngantuk, teksnya kepanjangan…"
-                        onChange={(e) => updateNoteLocal(s.id, e.target.value)}
-                        onBlur={(e) => saveNote(s.id, e.target.value)}
-                        className="w-full text-sm bg-transparent border-b border-dashed border-paper-border dark:border-paper-darkborder focus-visible:outline-none focus-visible:border-clay-500 py-1 placeholder:text-ink-soft dark:placeholder:text-ink-darksoft"
-                      />
+                      <div className="rounded-lg bg-clay-50 dark:bg-clay-700/15 border border-clay-100 dark:border-clay-700/40 px-3.5 py-2.5 flex items-start gap-2">
+                        <span className="text-sm shrink-0 mt-px">📝</span>
+                        <input
+                          type="text"
+                          defaultValue={s.personal_note || ""}
+                          placeholder="mis. lagi ngantuk, teksnya kepanjangan…"
+                          onChange={(e) => updateNoteLocal(s.id, e.target.value)}
+                          onBlur={(e) => saveNote(s.id, e.target.value)}
+                          className="w-full text-sm bg-transparent text-clay-700 dark:text-clay-200 focus-visible:outline-none placeholder:text-clay-400 dark:placeholder:text-clay-500/70"
+                        />
+                      </div>
                       {savingNoteId === s.id && (
                         <p className="text-[11px] text-ink-soft dark:text-ink-darksoft mt-1">
                           Menyimpan…
